@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 # Pings every URL in urls.txt in parallel. Any HTTP response (even 404) counts
 # as "awake" -- the point is just to send traffic so Render doesn't spin down.
+# A sleeping Render service can take 60s+ to boot, so a URL that times out is
+# tried once more before it counts as a failure.
 set -u
 cd "$(dirname "$0")"
 
 ping_one() {
   url="$1"
-  # Cold starts on Render can take ~50s, so allow a generous timeout.
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$url")
-  if [ "$code" = "000" ]; then
-    echo "FAIL  $url (no response)"
-    return 1
-  fi
-  echo "OK    $url ($code)"
+  for attempt in 1 2; do
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 100 "$url")
+    if [ "$code" != "000" ]; then
+      echo "OK    $url ($code, attempt $attempt)"
+      return 0
+    fi
+  done
+  echo "FAIL  $url (no response after 2 tries)"
+  return 1
 }
 
 pids=()
