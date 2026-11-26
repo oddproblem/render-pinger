@@ -1,0 +1,16 @@
+name: Keep Render services awake
+
+on:
+  schedule:
+    # Render free services sleep after 15 min idle. GitHub cron can run a few
+    # minutes late, so ping every 10 min to stay safely under that.
+    - cron: "*/10 * * * *"
+  workflow_dispatch: # lets you run it manually from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ping.sh
