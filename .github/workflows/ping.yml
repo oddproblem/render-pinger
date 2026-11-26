@@ -2,9 +2,9 @@ name: Keep Render services awake
 
 on:
   schedule:
-    # Render free services sleep after 15 min idle. GitHub cron can run a few
-    # minutes late, so ping every 10 min to stay safely under that.
-    - cron: "*/10 * * * *"
+    # Every 20 min. Render free services sleep after 15 min idle, so they may
+    # nap for a few minutes between pings and each ping wakes them back up.
+    - cron: "*/20 * * * *"
   workflow_dispatch: # lets you run it manually from the Actions tab
 
 jobs:
